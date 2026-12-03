@@ -1,0 +1,5 @@
+clickhouse-connect>=0.8,<0.9
+psycopg2-binary>=2.9.9,<3
+# apache-superset 4.0.2 pins redis<5.0. A newer redis makes pkg_resources
+# fail with DistributionNotFound, so no superset CLI command starts at all.
+redis>=4.5.4,<5
