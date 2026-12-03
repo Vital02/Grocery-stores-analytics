@@ -3,9 +3,9 @@
 Учебный проект: end-to-end система сбора и анализа потока продаж продуктовой
 сети. Генератор событий → ClickHouse → BI (Apache Superset) и Jupyter.
 
-**Статус:** в работе. Подключён BI: Superset стартует автоматически, по REST API
-создаёт подключение к ClickHouse, датасеты, 6 визуализаций и дашборд
-с двумя нативными фильтрами (период и категория).
+**Статус:** в работе. Полный пайплайн собран: генератор → ClickHouse (поток +
+витрины) → дашборд Superset → Jupyter с аналитическим ноутбуком (6 запросов,
+3 графика, поиск аномалий робастным z-score).
 
 ---
 
@@ -13,28 +13,28 @@
 
 - [x] Генератор потока продаж: сезонность, промо, аномалии, батчи, retry
 - [x] Хранилище ClickHouse: схема, витрины, Materialized View
-- [x] Superset: образ, конфигурация (Postgres-метабаза, Redis-кэш)
-- [x] Автосоздание дашборда через REST API (`superset/provision.py`)
-- [x] docker-compose: 6 сервисов с healthcheck и порядком старта
-- [ ] Ноутбук с анализом
+- [x] Superset: автосоздание дашборда (6 чартов, 2 фильтра)
+- [x] Jupyter и ноутбук с анализом: сводка, суточный профиль, категории,
+      топ-10 товаров, аномалии, срез по оплате и каналу + графики
+- [ ] Makefile, smoke-тест, документация и скриншоты
 
 ## Быстрый старт
 
 ```bash
 cp .env.example .env
 docker compose up -d --build
-
-# дождаться строки «Инициализация Superset завершена»
-docker compose logs -f superset-init
 ```
 
-Дашборд: **http://localhost:8088/superset/dashboard/grocery-sales-realtime/**
-(логин `admin` / `admin`).
+| Сервис | URL | Логин / пароль |
+|---|---|---|
+| Superset | http://localhost:8088 | `admin` / `admin` |
+| Jupyter | http://localhost:8888 | токен `grocery` |
+| ClickHouse (HTTP) | http://localhost:8123 | `default` / `clickhouse_secret` |
 
-На дашборде: выручка по минутам и по категориям (из Materialized View),
-KPI за последний час, способы оплаты, топ-10 товаров, выручка по городам.
+Ноутбук: открыть http://localhost:8888/?token=grocery и выполнить
+`work/grocery_store_analysis.ipynb` — графики сохраняются в `docs/screenshots/`.
 
 ## Дальше по плану
 
-1. Jupyter: аналитические запросы и графики.
-2. Документация, проверки и runbook.
+1. Makefile, smoke-тест, документация и скриншоты живого стенда.
+2. Runbook по эксплуатации.
