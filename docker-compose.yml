@@ -235,6 +235,37 @@ services:
     logging: *default-logging
     networks: [grocery-net]
 
+  # ---------------------------------------------------------------------------
+  # Jupyter: анализ данных и графики
+  # ---------------------------------------------------------------------------
+  jupyter:
+    build:
+      context: ./jupyter
+    image: grocery-jupyter:local
+    container_name: grocery-jupyter
+    restart: unless-stopped
+    environment:
+      <<: *clickhouse-client
+      JUPYTER_TOKEN: ${JUPYTER_TOKEN:-grocery}
+      FIGURES_DIR: /home/jovyan/figures
+    ports:
+      - "${JUPYTER_PORT:-8888}:8888"
+    volumes:
+      - ./jupyter/work:/home/jovyan/work
+      # графики из ноутбука сразу попадают в репозиторий (docs/screenshots)
+      - ./docs/screenshots:/home/jovyan/figures
+    depends_on:
+      clickhouse:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8888/api || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 15
+      start_period: 40s
+    logging: *default-logging
+    networks: [grocery-net]
+
 networks:
   grocery-net:
     driver: bridge
